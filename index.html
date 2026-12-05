@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src * data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'">
+<title>بحث المنتجات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo">🔎</span>
+    <div>
+      <h1>بحث المنتجات</h1>
+      <small id="syncState" class="sync">…</small>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="btnAdd" class="btn primary">＋ منتج جديد</button>
+    <button id="btnRefresh" class="btn ghost" title="تحديث">⟳</button>
+    <button id="btnSettings" class="btn ghost" title="الإعدادات">⚙️</button>
+  </div>
+</header>
+
+<section class="toolbar">
+  <div class="filters" id="ownerFilter"></div>
+  <input id="search" type="search" placeholder="بحث بالاسم أو الوصف…">
+</section>
+
+<nav class="pipeline" id="pipeline"></nav>
+
+<main class="board" id="board"></main>
+
+<section class="archive-wrap">
+  <button id="btnArchive" class="btn ghost small">🗂️ المنتجات المرفوضة (<span id="archiveCount">0</span>)</button>
+  <div id="archive" class="archive" hidden></div>
+</section>
+
+<!-- Product dialog -->
+<dialog id="productDlg">
+  <form id="productForm" method="dialog">
+    <header class="dlg-head">
+      <h2 id="productTitle">منتج جديد</h2>
+      <button type="button" class="x" data-close>✕</button>
+    </header>
+    <div class="dlg-body">
+      <div class="img-pick">
+        <img id="imgPreview" alt="" hidden>
+        <label class="btn ghost small">📷 صورة<input id="imgFile" type="file" accept="image/*" hidden></label>
+        <input id="fImage" placeholder="أو رابط صورة https://…">
+      </div>
+      <label>اسم المنتج *<input id="fName" required maxlength="120"></label>
+      <div class="row">
+        <label>سعر الشراء (دج) *<input id="fPrice" type="number" min="0" step="any" required inputmode="decimal"></label>
+        <label>سعر البيع المتوقع (دج)<input id="fSell" type="number" min="0" step="any" inputmode="decimal"></label>
+      </div>
+      <label>وصف مختصر<textarea id="fDesc" rows="3" maxlength="600"></textarea></label>
+      <label>رابط المنتج / المورد<input id="fLink" type="url" placeholder="https://…"></label>
+      <div class="row">
+        <label>صاحب البحث<select id="fOwner"></select></label>
+        <label>المرحلة<select id="fStage"></select></label>
+      </div>
+
+      <div id="extra" hidden>
+        <h3>💬 الملاحظات</h3>
+        <ul id="notes" class="notes"></ul>
+        <div class="note-add">
+          <input id="noteText" placeholder="اكتب ملاحظة…" maxlength="500">
+          <button type="button" id="btnNote" class="btn small">إضافة</button>
+        </div>
+        <h3>🕓 السجل</h3>
+        <ul id="history" class="history"></ul>
+      </div>
+    </div>
+    <footer class="dlg-foot">
+      <button type="button" id="btnDelete" class="btn danger small" hidden>حذف</button>
+      <button type="button" id="btnReject" class="btn ghost small" hidden>رفض</button>
+      <span class="grow"></span>
+      <button type="button" class="btn ghost" data-close>إلغاء</button>
+      <button type="submit" class="btn primary">حفظ</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- Settings dialog -->
+<dialog id="settingsDlg">
+  <form id="settingsForm" method="dialog">
+    <header class="dlg-head">
+      <h2>⚙️ الإعدادات</h2>
+      <button type="button" class="x" data-close>✕</button>
+    </header>
+    <div class="dlg-body">
+      <h3>الشريكان</h3>
+      <div class="row">
+        <label>الاسم 1<input id="sM1" maxlength="30" required></label>
+        <label>الاسم 2<input id="sM2" maxlength="30" required></label>
+      </div>
+      <label>من أنت على هذا الجهاز؟<select id="sMe"></select></label>
+
+      <h3>المزامنة مع GitHub</h3>
+      <p class="hint">بدون هذه الخانات يُحفظ كل شيء في هذا المتصفح فقط. املأها ليرى كل واحد منكما تعديلات الآخر.</p>
+      <div class="row">
+        <label>اسم حساب GitHub<input id="sOwner" placeholder="username" dir="ltr"></label>
+        <label>مستودع البيانات (خاص)<input id="sRepo" placeholder="product-research-data" dir="ltr"></label>
+      </div>
+      <label>Token (يبقى في هذا المتصفح فقط)<input id="sToken" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_…"></label>
+      <p class="hint" id="sTest"></p>
+    </div>
+    <footer class="dlg-foot">
+      <button type="button" id="btnExport" class="btn ghost small">⬇️ نسخة احتياطية</button>
+      <span class="grow"></span>
+      <button type="button" class="btn ghost" data-close>إلغاء</button>
+      <button type="submit" class="btn primary">حفظ</button>
+    </footer>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
